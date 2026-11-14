@@ -594,6 +594,23 @@
     background:rgba(255,255,255,.05);border:1px solid rgba(190,215,240,.4);color:var(--ice);
     font-family:'Zen Kaku Gothic New'}
 
+  /* 解説ポップアップ：画面の真ん中に、収まる大きさで */
+  #sheetOverlay{align-items:center;padding:16px}
+  #sheet{width:min(440px,100%);max-height:calc(100dvh - 48px);border-radius:18px;
+    border-bottom:1px solid rgba(190,215,240,.35);padding:18px 18px 20px;
+    animation:popIn .25s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+  .sheet-grip{display:none}
+  #sheet .tcard.open{display:grid;grid-template-columns:34% 1fr;grid-template-rows:auto auto auto 1fr auto auto;column-gap:14px;align-items:start}
+  #sheet .pos{grid-column:1/-1;margin-bottom:10px;padding-right:30px}
+  #sheet .cimg{grid-column:1;grid-row:2/span 3;width:100%;margin:0}
+  #sheet .cname{grid-column:2;grid-row:2;font-size:1rem}
+  #sheet .dir{grid-column:2;grid-row:3;justify-self:start;margin:6px 0}
+  #sheet .kw{grid-column:2;grid-row:4}
+  #sheet .desc,#sheet .personal{grid-column:1/-1}
+  #sheet .desc{margin-top:14px}
+  .sheetbtns{margin-top:14px}
+
 </style>
 </head>
 <body>
