@@ -485,6 +485,64 @@
     .fcard{width:150px}
   }
 
+  /* =====================================================
+     2026/11 見た目シンプル化
+  ===================================================== */
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  header{padding:28px 16px 8px}
+  h1{font-size:1.5rem;letter-spacing:.4em}
+  .pray{font-size:.78rem;letter-spacing:.08em;padding:4px 16px 14px;color:#8fb0d6}
+
+  /* 下に固定したタブ */
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;gap:0;padding:0;
+    padding-bottom:env(safe-area-inset-bottom);
+    background:rgba(8,15,36,.92);backdrop-filter:blur(8px);
+    border-top:1px solid rgba(190,215,240,.18)}
+  .tab{flex:1;border:none;border-radius:0;background:none;padding:10px 0 12px;
+    font-family:'Zen Kaku Gothic New';font-size:.7rem;letter-spacing:.12em;color:#6f8db3;
+    display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:none}
+  .tab .ti{font-size:1.1rem;line-height:1}
+  .tab.on{background:none;box-shadow:none;color:#fff}
+  .tab.on .ti{text-shadow:0 0 12px rgba(190,220,255,.9)}
+
+  /* 引き方の選択：ひとつながりの切り替えに */
+  .modes{flex-wrap:nowrap;gap:0;max-width:420px;margin:0 auto 22px;padding:3px;
+    border:1px solid rgba(190,215,240,.25);border-radius:12px;background:rgba(255,255,255,.03)}
+  #page-fortune .modes, #page-lookup .modes{width:calc(100% - 32px)}
+  .modes button{flex:1;padding:9px 4px;border:none;border-radius:9px;background:none;
+    font-size:.78rem;letter-spacing:.02em;color:#9db8d8;white-space:nowrap}
+  .modes button:hover{background:rgba(255,255,255,.05);box-shadow:none}
+  .modes button.on{background:rgba(200,225,250,.18);color:#fff;box-shadow:none}
+
+  /* 伏せたカードの並び：一画面に収める */
+  .spread{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:4px}
+  .srow{display:flex;justify-content:center;gap:12px;width:100%}
+  .fslot{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .spread4 .fslot{width:min(30%,150px)}
+  .spread2 .fslot{width:min(38%,180px)}
+  /* 調べる：3枚を横一列に */
+  .lkgrid{gap:12px}
+  .lkgrid .lkslot{width:min(30%,120px)}
+  .lkgrid .lkframe{width:100%}
+  .lkgrid .lkframe .tapmsg{font-size:.55rem;letter-spacing:.05em}
+  .spread .fcard{width:100%}
+  .fback .poslabel{display:none}
+  .fback .glyph{font-size:1.3rem}
+  .fcap{font-size:.72rem;letter-spacing:.15em;color:#a8c4e4}
+  .fcap.kcap{color:var(--silver)}
+
+  /* 今押すボタンだけ光らせる */
+  .revealwrap{margin:24px 0 8px}
+  #btnReveal{background:linear-gradient(90deg,#cfe8ff,#eaf4ff);color:#0b1533;border:none;
+    font-weight:500;padding:13px 40px;box-shadow:0 0 22px rgba(190,220,255,.45)}
+  #btnReveal:hover{color:#0b1533}
+  #btnReveal:disabled{opacity:.35}
+
+  @media (max-width:560px){
+    .fcard{width:100%}
+    .spread4 .fslot{width:30%}
+  }
+
 </style>
 </head>
 <body>
@@ -493,14 +551,14 @@
 </header>
 
 <nav class="tabs">
-  <button id="tabFortune" class="tab on" onclick="switchTab('fortune')">占い</button>
-  <button id="tabLookup" class="tab" onclick="switchTab('lookup')">調べる</button>
-  <button id="tabRecords" class="tab" onclick="switchTab('records')">記録</button>
+  <button id="tabFortune" class="tab on" onclick="switchTab('fortune')"><span class="ti">✦</span>占い</button>
+  <button id="tabLookup" class="tab" onclick="switchTab('lookup')"><span class="ti">◎</span>調べる</button>
+  <button id="tabRecords" class="tab" onclick="switchTab('records')"><span class="ti">☾</span>記録</button>
 </nav>
 
 <!-- ============ 占いページ ============ -->
 <div id="page-fortune">
-  <p class="pray">占いたいことを思い浮かべながらタップしてください</p>
+  <p class="pray">占いたいことを思い浮かべて、引き方を選ぶ</p>
 
   <div class="modes">
     <button id="btn1" onclick="drawOne()">ワンオラクル</button>
@@ -515,7 +573,7 @@
 
 <!-- ============ 調べるページ ============ -->
 <div id="page-lookup" style="display:none">
-  <p class="pray">自分で引いたカードを配置して、意味を調べられます</p>
+  <p class="pray">自分で引いたカードを置いて、意味を調べる</p>
 
   <div class="modes">
     <button id="lkbtn1" onclick="lkTemplate('one')">ワンオラクル</button>
@@ -534,7 +592,7 @@
 
 <!-- ============ 記録ページ ============ -->
 <div id="page-records" style="display:none">
-  <p class="pray">保存した占い・リーディングの記録(この端末のブラウザに保存されます)</p>
+  <p class="pray">保存した記録（この端末だけに保存）</p>
   <div id="recordsList"></div>
 </div>
 
@@ -1345,12 +1403,15 @@ function setup(items){
     </div>`;
   };
 
-  const mains = items.map((x,i)=>x.isKey?'':fcardHTML(x,i)).join('');
+  const slot = (x,i)=>`<div class="fslot">${fcardHTML(x,i)}<div class="fcap ${x.isKey?'kcap':''}">${x.isKey?'キーカード':x.pos}</div></div>`;
+  const mains = items.map((x,i)=>x.isKey?'':slot(x,i)).join('');
   const keyIdx = items.findIndex(x=>x.isKey);
+  const cls = items.length===2 ? 'spread2' : 'spread4';
   board.innerHTML =
-    `<div class="hint">心を静めて、準備ができたらカードを開いてください</div>
-     <div class="row">${mains}</div>
-     <div class="keywrap">${fcardHTML(items[keyIdx], keyIdx)}</div>
+    `<div class="spread ${cls}">
+       <div class="srow">${mains}${items.length===2?slot(items[keyIdx],keyIdx):''}</div>
+       ${items.length===2?'':`<div class="srow">${slot(items[keyIdx],keyIdx)}</div>`}
+     </div>
      <div class="revealwrap">
        <button id="btnReveal" onclick="revealAllSimple()">すべてのカードを開く</button>
      </div>
