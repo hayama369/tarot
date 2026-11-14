@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>TAROT</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -543,6 +543,57 @@
     .spread4 .fslot{width:30%}
   }
 
+  /* 拡大させない */
+  html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+  input,select,textarea{font-size:16px !important}
+  input.slabel-in{font-size:16px !important;transform:scale(.72);transform-origin:center}
+  .lkfree .slabel-in{transform:scale(.65)}
+
+  /* ツール列 */
+  .lk-tools{flex-direction:column;align-items:center;gap:8px;padding:0 16px 18px}
+  .tbar{display:flex;gap:6px;justify-content:center}
+  .lk-tools .tb{font-size:.74rem;padding:6px 14px;border-radius:8px;letter-spacing:.04em;
+    background:none;border:1px solid rgba(190,215,240,.22);color:#9db8d8;box-shadow:none}
+  .lk-tools .tb:hover{background:rgba(255,255,255,.05);box-shadow:none}
+  .laymenu{display:none;flex-direction:column;align-items:center;gap:8px;padding:12px 14px;
+    border:1px solid rgba(190,215,240,.2);border-radius:12px;background:rgba(8,15,36,.6);
+    width:min(100%,340px)}
+  .laymenu.show{display:flex;animation:rise .25s ease both}
+  .laymenu button{font-size:.72rem;padding:6px 14px;border-radius:8px;box-shadow:none}
+  .layrow{display:flex;gap:6px;width:100%}
+  .layrow select{flex:1;min-width:0;border-radius:8px !important;padding:4px 8px !important}
+  .layrow .del{color:#f0c0c0;border-color:rgba(240,180,180,.35)}
+  .laynone{font-size:.7rem;color:#6f8db3}
+
+  /* タップの案内 */
+  .taphint{width:100%;text-align:center;font-size:.74rem;letter-spacing:.1em;color:#8fb0d6;
+    margin:10px 0 0;animation:rise .5s ease both}
+  .tapable{cursor:pointer}
+  .tapable:active{transform:scale(.96)}
+  .mcard.crossed.tapable:active{transform:translate(-50%,-50%) rotate(90deg) scale(.96)}
+
+  /* 解説シート */
+  #sheetOverlay{display:none;position:fixed;inset:0;z-index:120;background:rgba(4,9,24,.6);
+    backdrop-filter:blur(2px);align-items:flex-end;justify-content:center}
+  #sheetOverlay.show{display:flex}
+  #sheet{position:relative;width:min(560px,100%);max-height:82vh;overflow-y:auto;
+    background:linear-gradient(170deg,#101d42,#16264f);
+    border:1px solid rgba(190,215,240,.35);border-bottom:none;border-radius:20px 20px 0 0;
+    padding:10px 18px calc(24px + env(safe-area-inset-bottom));
+    animation:sheetUp .3s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+  .sheet-grip{width:44px;height:5px;border-radius:3px;background:rgba(200,220,245,.35);
+    margin:2px auto 12px;cursor:pointer}
+  .sheet-close{position:absolute;top:10px;right:12px;background:none;border:none;
+    color:#8fb0d6;font-size:1rem;padding:4px 8px;cursor:pointer}
+  #sheet .tcard.open{width:100%;max-width:none;background:none;border:none;box-shadow:none;
+    padding:0;backdrop-filter:none}
+  #sheet .cimg{width:42%}
+  .sheetbtns{display:flex;gap:8px;justify-content:center;margin-top:18px}
+  .sheetbtns button{font-size:.76rem;padding:8px 18px;border-radius:999px;cursor:pointer;
+    background:rgba(255,255,255,.05);border:1px solid rgba(190,215,240,.4);color:var(--ice);
+    font-family:'Zen Kaku Gothic New'}
+
 </style>
 </head>
 <body>
@@ -594,6 +645,16 @@
 <div id="page-records" style="display:none">
   <p class="pray">保存した記録（この端末だけに保存）</p>
   <div id="recordsList"></div>
+</div>
+
+
+<!-- ============ 解説シート ============ -->
+<div id="sheetOverlay" onclick="if(event.target===this)closeSheet()">
+  <div id="sheet">
+    <div class="sheet-grip" onclick="closeSheet()"></div>
+    <button class="sheet-close" onclick="closeSheet()">✕</button>
+    <div id="sheetBody"></div>
+  </div>
 </div>
 
 <!-- ============ カード選択モーダル ============ -->
@@ -1453,22 +1514,14 @@ function revealAllSimple(){
   }
 
   const detailStart = n * flipInterval + flipDuration;
-  const details = document.getElementById('fortuneDetails');
-  for(let i = 0; i < n; i++){
-    setTimeout(() => {
-      const cardEl = document.createElement('div');
-      cardEl.className = 'tcard open' + (draw[i].isKey ? ' key' : '');
-      cardEl.innerHTML = faceHTML(draw[i]);
-      cardEl.style.opacity = '0';
-      cardEl.style.transform = 'translateY(12px)';
-      details.appendChild(cardEl);
-      requestAnimationFrame(() => {
-        cardEl.style.transition = 'opacity .45s ease, transform .45s ease';
-        cardEl.style.opacity = '1';
-        cardEl.style.transform = 'none';
-      });
-    }, detailStart + i * 140);
-  }
+  setTimeout(() => {
+    for(let i = 0; i < n; i++){
+      const el = document.getElementById('fcard'+i);
+      if(el){ el.classList.add('tapable'); el.onclick = ()=>openSheet(draw[i]); }
+    }
+    document.getElementById('fortuneDetails').innerHTML =
+      `<div class="taphint">カードをタップすると解説が出る</div>`;
+  }, detailStart);
 
   setTimeout(() => {
     const wrap = btn.parentElement;
@@ -1478,7 +1531,7 @@ function revealAllSimple(){
       setTimeout(()=>wrap.remove(), 500);
     }
     showOverall();
-  }, detailStart + n * 140 + 400);
+  }, detailStart + 400);
 }
 
 function drawOne(){
@@ -1573,23 +1626,14 @@ function revealAllCeltic(){
     }, i * flipInterval);
   }
 
-  /* 全部めくれ終わったら、詳細カードをふわっと順に出す */
   const detailStart = 10 * flipInterval + flipDuration;
-  for(let i = 0; i < 10; i++){
-    setTimeout(() => {
-      const cardEl = document.createElement('div');
-      cardEl.className = 'tcard open';
-      cardEl.innerHTML = faceHTML(draw[i]);
-      cardEl.style.opacity = '0';
-      cardEl.style.transform = 'translateY(12px)';
-      details.appendChild(cardEl);
-      requestAnimationFrame(() => {
-        cardEl.style.transition = 'opacity .45s ease, transform .45s ease';
-        cardEl.style.opacity = '1';
-        cardEl.style.transform = 'none';
-      });
-    }, detailStart + i * 120);
-  }
+  setTimeout(() => {
+    for(let i = 0; i < 10; i++){
+      const el = document.getElementById('mini'+i);
+      if(el){ el.classList.add('tapable'); el.onclick = ()=>openSheet(draw[i]); }
+    }
+    details.innerHTML = `<div class="taphint">カードをタップすると解説が出る</div>`;
+  }, detailStart);
 
   /* 最後に総合解説、ボタンは静かに消す */
   setTimeout(() => {
@@ -1597,7 +1641,7 @@ function revealAllCeltic(){
     btn.parentElement.style.opacity = '0';
     setTimeout(()=>btn.parentElement.remove(), 500);
     showCelticOverall();
-  }, detailStart + 10 * 120 + 400);
+  }, detailStart + 400);
 }
 
 function showCelticOverall(){
@@ -1730,14 +1774,21 @@ function renderTools(){
     const lays = loadLayouts();
     const opts = lays.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('');
     t.innerHTML =
-      `<button onclick="lkAddSlot()">＋ 枠を追加</button>
-       <button onclick="lkSaveLayout()">この配置を保存</button>
-       <select id="lkLaySel">${opts || '<option value="">(保存した配置なし)</option>'}</select>
-       <button onclick="lkLoadLayout()">読み込む</button>
-       <button onclick="lkDeleteLayout()">配置を削除</button>
-       <button onclick="lkClearAll()">カードを外す</button>`;
+      `<div class="tbar">
+         <button class="tb" onclick="lkAddSlot()">＋ 枠</button>
+         <button class="tb" onclick="lkClearAll()">↺ リセット</button>
+         <button class="tb" onclick="document.getElementById('layMenu').classList.toggle('show')">配置 ▾</button>
+       </div>
+       <div id="layMenu" class="laymenu">
+         <button onclick="lkSaveLayout()">今の配置を保存</button>
+         ${lays.length ? `<div class="layrow">
+           <select id="lkLaySel">${opts}</select>
+           <button onclick="lkLoadLayout()">開く</button>
+           <button class="del" onclick="lkDeleteLayout()">削除</button>
+         </div>` : `<div class="laynone">保存した配置はまだない</div>`}
+       </div>`;
   } else {
-    t.innerHTML = `<button onclick="lkClearAll()">カードを外す</button>`;
+    t.innerHTML = `<div class="tbar"><button class="tb" onclick="lkClearAll()">↺ リセット</button></div>`;
   }
 }
 
@@ -1782,7 +1833,7 @@ function gridLkHTML(){
     const card = s.cardId===null ? null : CARDS.find(c=>c.id===s.cardId);
     const isRev = s.dir==='reversed';
     const frame = card
-      ? `<div class="lkframe filled ${isRev?'frev':''}" onclick="openPicker(${i})">
+      ? `<div class="lkframe filled ${isRev?'frev':''}" onclick="lkTapSlot(${i})">
            <img src="img/${card.id}.png" alt="" onerror="this.style.display='none'">
            <span class="fdir ${isRev?'rev':''}">${isRev?'逆':'正'}</span>
            <div class="fname">${card.name}</div>
@@ -1802,7 +1853,7 @@ function lkMiniHTML(i, extraClass){
   const card = s.cardId===null ? null : CARDS.find(c=>c.id===s.cardId);
   const isRev = s.dir==='reversed';
   if(card){
-    return `<div class="lkmini filled ${isRev?'frev':''} ${extraClass||''}" onclick="openPicker(${i})">
+    return `<div class="lkmini filled ${isRev?'frev':''} ${extraClass||''}" onclick="lkTapSlot(${i})">
       <img src="img/${card.id}.png" alt="" onerror="this.style.display='none'">
       <span class="fdir ${isRev?'rev':''}">${isRev?'逆':'正'}</span>
     </div>`;
@@ -1908,7 +1959,7 @@ function lkDragEnd(ev, i){
   if(!lkDrag) return;
   const d = lkDrag; lkDrag = null;
   d.slotEl.classList.remove('dragging');
-  if(!d.moved){ openPicker(i); return; }
+  if(!d.moved){ lkTapSlot(i); return; }
   const x = parseFloat(d.slotEl.style.left)||0;
   const y = parseFloat(d.slotEl.style.top)||0;
   lkSlots[i].xPct = d.cr.width  > d.w ? x/(d.cr.width -d.w)*100 : 0;
@@ -1918,11 +1969,8 @@ function lkDragEnd(ev, i){
 /* ---- 意味カード(総合リーディングなし) ---- */
 function renderLkDetails(){
   const det = document.getElementById('lkDetails');
-  det.innerHTML = lkSlots.map(s=>{
-    if(s.cardId===null) return '';
-    const card = CARDS.find(c=>c.id===s.cardId);
-    return `<div class="tcard open rise">${faceHTML({card:card, dir:s.dir, pos:esc(s.label), isKey:false})}</div>`;
-  }).join('');
+  const anyFilled = lkSlots.some(s=>s.cardId!==null);
+  det.innerHTML = anyFilled ? `<div class="taphint">カードをタップすると解説が出る</div>` : '';
 
   clearSaveArea('lkSaveArea');
   const filled = lkSlots.filter(s=>s.cardId!==null);
@@ -1981,6 +2029,26 @@ function lkDeleteLayout(){
   if(!confirm(`配置「${lay.name}」を削除しますか?`)) return;
   persistLayouts(loadLayouts().filter(l=>l.id !== lay.id));
   renderTools();
+}
+
+
+/* ===== 解説シート(カードをタップすると下から出る) ===== */
+function openSheet(item, extraHTML){
+  document.getElementById('sheetBody').innerHTML =
+    `<div class="tcard open ${item.isKey?'key':''}">${faceHTML(item)}</div>${extraHTML||''}`;
+  document.getElementById('sheetOverlay').classList.add('show');
+  document.getElementById('sheet').scrollTop = 0;
+}
+function closeSheet(){ document.getElementById('sheetOverlay').classList.remove('show'); }
+function lkTapSlot(i){
+  const s = lkSlots[i];
+  if(s.cardId===null){ openPicker(i); return; }
+  const card = CARDS.find(c=>c.id===s.cardId);
+  openSheet({card:card, dir:s.dir, pos:esc(s.label), isKey:false},
+    `<div class="sheetbtns">
+       <button onclick="closeSheet();openPicker(${i})">カードを変える</button>
+       <button onclick="closeSheet();lkRemoveCard(${i})">外す</button>
+     </div>`);
 }
 
 /* ===== カード選択モーダル ===== */
