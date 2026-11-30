@@ -608,9 +608,16 @@
   #sheet .cname{grid-column:2;grid-row:2;font-size:1rem}
   #sheet .dir{grid-column:2;grid-row:3;justify-self:start;margin:6px 0}
   #sheet .kw{grid-column:2;grid-row:4}
-  #sheet .desc,#sheet .personal{grid-column:1/-1}
+  #sheet .desc,#sheet .personal,#sheet .myword{grid-column:1/-1}
   #sheet .desc{margin-top:14px}
   .sheetbtns{margin-top:14px}
+  .revsw{display:flex;justify-content:center;gap:6px;margin:-10px auto 18px}
+  .revsw button{padding:5px 14px;border-radius:999px;border:1px solid rgba(200,225,250,.25);background:none;
+    color:var(--silver2);font-size:.72rem;letter-spacing:.08em;font-family:inherit;cursor:pointer}
+  .revsw button.on{background:rgba(200,225,250,.18);color:#fff;border-color:rgba(200,225,250,.5)}
+  .myword{margin:10px 0 4px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.07);
+    border:1px solid rgba(200,225,250,.22);line-height:1.8;font-size:.9rem;text-align:left}
+  .myword b{display:block;font-size:1.05rem;color:#fff;letter-spacing:.08em;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -632,6 +639,11 @@
     <button id="btn1" onclick="drawOne()">ワンオラクル</button>
     <button id="btn3" onclick="drawThree()">スリーカード</button>
     <button id="btnC" onclick="drawCeltic()">じっくりタロット</button>
+  </div>
+
+  <div class="revsw">
+    <button id="revOnBtn" onclick="setRev(true)">逆位置あり</button>
+    <button id="revOffBtn" onclick="setRev(false)">逆位置なし</button>
   </div>
 
   <div id="board"></div>
@@ -743,7 +755,7 @@ const CARDS = [
   reversed:{ keywords:"頑固、傲慢、支配のしすぎ、責任の放棄。",
     text:"コントロールへのこだわりが、柔軟さを奪っているかもしれません。あるいは背負うべき責任から目を逸らしているサインでもあります。「正しさ」より「機能しているか」で判断し直してみてください。",
     keyHint:"「握りしめすぎている主導権」または「投げ出している責任」が鍵です。",
-    summary:"支配と放棄のあいだで舵が傾いていること", personal:"責任、秩序、安定、男性性、ルール。自分でつかむ豊かさ→だからルールが必要。" } },
+    summary:"支配と放棄のあいだで舵が傾いていること", personal:"" } },
 { id:5, name:"教皇", name_en:"The Hierophant", arcana:"major",
   upright:{ keywords:"伝統、道徳、助言、信頼、精神的な支え。",
     text:"先人の知恵や、信頼できる人の助言が力を持つ時です。自己流で突破するより、確立されたやり方に一度乗ってみる価値があります。「教わる」ことは弱さではなく、最短の賢さです。",
@@ -752,7 +764,7 @@ const CARDS = [
   reversed:{ keywords:"形式主義、束縛、視野の狭さ、権威への反発。",
     text:"「こうあるべき」が重くのしかかっているようです。慣習やルールが本来の目的を離れて形骸化していないでしょうか。従うか反発するかの二択ではなく、「自分にとって生きた形」に作り替える道があります。",
     keyHint:"「疑わずに従っている前提」を一度ひっくり返して読み直してみてください。",
-    summary:"古い型が窮屈になり始めていること", personal:"誠実、信頼、精神的な導き、助言。皇帝の決めたルールを法皇が守る？" } },
+    summary:"古い型が窮屈になり始めていること", personal:"" } },
 { id:6, name:"恋人", name_en:"The Lovers", arcana:"major",
   upright:{ keywords:"選択、愛、調和、共感、心の結びつき。",
     text:"心が「こちら」と告げている選択があるはずです。条件の比較ではなく、価値観の一致で選んでよい局面です。人との結びつきが深まり、共鳴が追い風になります。",
@@ -761,7 +773,7 @@ const CARDS = [
   reversed:{ keywords:"誘惑、迷い、不誠実、決断の先送り。",
     text:"決めきれずに宙吊りの状態が続いているようです。楽な方・目先の甘さに流されると、後で同じ選択がもっと重くなって戻ってきます。「選ばないこと」もひとつの選択として代償を持つことを思い出してください。",
     keyHint:"「先送りにしている決断」が全体の停滞の根にないか確かめてください。",
-    summary:"決断の先送りが澱みを生んでいること", personal:"決める、調和、人間のパートナーシップ、シンプルな愛。直感・本心で決める。男性のうしろは生命の木、女性のうしろは善悪を知る木。天使はラファエル。" } },
+    summary:"決断の先送りが澱みを生んでいること", personal:"" } },
 { id:7, name:"戦車", name_en:"The Chariot", arcana:"major",
   upright:{ keywords:"前進、勝利、意志の力、行動力、困難の克服。",
     text:"迷いを振り切って進むフェーズです。相反する力(理性と感情、慎重さと大胆さ)を両方乗りこなしたとき、突破力が最大になります。スピードが味方する時期なので、考えすぎによる失速に注意を。",
@@ -770,7 +782,7 @@ const CARDS = [
   reversed:{ keywords:"暴走、挫折、コントロールの喪失、方向性の迷い。",
     text:"アクセルとハンドルが噛み合っていないようです。頑張っているのに進まない時は、力不足ではなく方向の問題であることが多いもの。一度停車して、行き先の再設定を。",
     keyHint:"「速度」ではなく「方向」に問題がないか、他のカードで確かめてください。",
-    summary:"進む力が空回りしていること", personal:"勝利、前進、主導権、決めて進む、勢い。黒と白のスフィンクスは女教皇の2本の柱。何かを進めようとする。" } },
+    summary:"進む力が空回りしていること", personal:"" } },
 { id:8, name:"力", name_en:"Strength", arcana:"major",
   upright:{ keywords:"内なる強さ、忍耐、勇気、優しさによる制御。",
     text:"力ずくではなく、穏やかさで手なずける強さが発揮されています。恐れや衝動を消すのではなく、共存させながら進む──それができているのは相当な成熟です。焦らず、静かな胆力を信じてください。",
@@ -788,7 +800,7 @@ const CARDS = [
   reversed:{ keywords:"孤立、閉じこもり、頑固、現実からの逃避。",
     text:"内省が行き過ぎて、外との回路が細くなっているかもしれません。「一人で考える」と「一人で抱え込む」は似て非なるものです。信頼できる誰かに、途中経過のままでいいので話してみてください。",
     keyHint:"「閉じすぎている扉」がどこかを意識して、他のカードを読み直してください。",
-    summary:"内省が孤立に傾きかけていること", personal:"内観、熟考、悟り、自分の内側を見つめる。ランプの中は六芒星。次のステージへ。" } },
+    summary:"内省が孤立に傾きかけていること", personal:"" } },
 { id:10, name:"運命の輪", name_en:"Wheel of Fortune", arcana:"major",
   upright:{ keywords:"転機、幸運、流れの変化、巡ってくるチャンス。",
     text:"自分の努力の外側から、流れそのものが変わろうとしています。回り始めた輪は止められませんが、乗ることはできます。「たまたま」を軽視せず、巡ってきた偶然に手を伸ばしてください。",
@@ -797,7 +809,7 @@ const CARDS = [
   reversed:{ keywords:"停滞、タイミングのずれ、流れへの抵抗。",
     text:"頑張りと結果が噛み合わないのは、時期がまだ来ていないだけかもしれません。無理にこじ開けるより、次の機会に備える準備に力を使うほうが賢明です。",
     keyHint:"「今は動かすべきでないもの」を見分けることが読み解きの中心になります。",
-    summary:"タイミングがまだ整っていないこと", personal:"好転、良いタイミング、内的な気づき。10＝統合と進化。車輪＝循環。聖獣は4大元素。" } },
+    summary:"タイミングがまだ整っていないこと", personal:"" } },
 { id:11, name:"正義", name_en:"Justice", arcana:"major",
   upright:{ keywords:"公平、均衡、誠実、因果、正しい判断。",
     text:"感情を脇に置き、事実と筋道で判断すべき局面です。これまでの行いに応じた結果が返ってくる時でもあります。誠実さは遠回りに見えて、最終的に一番強い交渉材料になります。",
@@ -806,7 +818,7 @@ const CARDS = [
   reversed:{ keywords:"不公平、偏った見方、責任逃れ、裁きの遅れ。",
     text:"天秤がどちらかに傾いています。自分に甘く他人に厳しく(あるいはその逆)なっていないでしょうか。正しさを主張する前に、見えていない側の皿に何が載っているかを確認してください。",
     keyHint:"「片側からしか見ていない事柄」を探すと、詰まりの正体が見えます。",
-    summary:"見方が片側に傾いていること", personal:"思い込みを外す、フラットな視点、事実を並べる、判断。2本の柱は灰色（女教皇や戦車とちがう）。黒＋白＝灰？" } },
+    summary:"見方が片側に傾いていること", personal:"" } },
 { id:12, name:"吊るされた男", name_en:"The Hanged Man", arcana:"major",
   upright:{ keywords:"忍耐、視点の転換、自己犠牲、停滞の中の学び。",
     text:"動けない時期ですが、無駄な時間ではありません。逆さまになったからこそ見える景色があります。「進めない」を「視点を変える猶予」と読み替えられたら、この停滞は投資に変わります。",
@@ -815,7 +827,7 @@ const CARDS = [
   reversed:{ keywords:"無駄な犠牲、徒労、視野の狭まり、動けない焦り。",
     text:"耐えることが目的化して、何のための我慢か分からなくなっていませんか。実を結ばない犠牲は美徳ではなく消耗です。「降りる」という選択肢を、敗北ではなく判断として持ってください。",
     keyHint:"「続ける意味を失った我慢」がどれかを見極めるのが鍵です。",
-    summary:"報われない我慢に絡め取られていること", personal:"高い精神性、修業、視点を変える、がまん、気づき。後光は大いなる目ざめの示唆。" } },
+    summary:"報われない我慢に絡め取られていること", personal:"" } },
 { id:13, name:"死神", name_en:"Death", arcana:"major",
   upright:{ keywords:"終わりと再生、変容、手放し、大きな区切り。",
     text:"ひとつの章が終わろうとしています。それは喪失であると同時に、次の章の必要条件です。終わりを引き延ばすほど再生も遅れます。丁寧に、しかしはっきりと幕を引くことが、次に進む一番の近道です。",
@@ -824,7 +836,7 @@ const CARDS = [
   reversed:{ keywords:"執着、停滞、変化への抵抗、終わらせられない状態。",
     text:"もう役目を終えたものを、手放せずにいるようです。しがみつく手を緩めるのが怖いのは自然なことですが、握ったままでは新しいものを掴めません。少しずつ、指一本ずつでかまいません。",
     keyHint:"「終わっているのに続けているもの」が全体の重石になっていないか確認を。",
-    summary:"過ぎたものへの執着が流れを堰き止めていること", personal:"新たな可能性、区切り、死、再生。自分と向き合う→何かを終わらせる→次のステージ。川は流れ、新しいものを生み出す。" } },
+    summary:"過ぎたものへの執着が流れを堰き止めていること", personal:"" } },
 { id:14, name:"節制", name_en:"Temperance", arcana:"major",
   upright:{ keywords:"調和、節度、循環、異なるものの融合、癒し。",
     text:"極端に振れず、混ぜ合わせ、流れを整える時期です。相反するもの(仕事と休息、理想と現実)の配合を微調整することで、思った以上の安定が得られます。派手さはないが確実に効く処方です。",
@@ -833,7 +845,7 @@ const CARDS = [
   reversed:{ keywords:"不摂生、アンバランス、消耗、噛み合わない歯車。",
     text:"どこかの配分が崩れて、循環が滞っています。頑張りすぎか、緩みすぎか、その両方の交互かもしれません。大改革ではなく「一箇所だけ整える」ことから始めると、連鎖的に戻っていきます。",
     keyHint:"「過剰なもの」と「不足しているもの」の組を探してください。",
-    summary:"バランスの崩れが消耗を生んでいること", personal:"顕在意識と潜在意識の調和、応用、バランス→中庸。1枚に四大元素が全部ある。エネルギーのじゅんかん。" } },
+    summary:"バランスの崩れが消耗を生んでいること", personal:"" } },
 { id:15, name:"悪魔", name_en:"The Devil", arcana:"major",
   upright:{ keywords:"誘惑、執着、欲望、束縛、断ち切れない習慣。",
     text:"分かっているのにやめられない何かに、鎖で繋がれている状態です。ただしよく見ると、その鎖は外せる緩さで掛かっています。意志の弱さを責めるより、鎖の仕組み(何が引き金か)を観察するほうが有効です。",
@@ -842,7 +854,7 @@ const CARDS = [
   reversed:{ keywords:"解放、悪循環からの脱出、目覚め、鎖を外す。",
     text:"長く続いた悪循環から、抜け出す力が戻ってきています。完全に断ち切れなくても、距離を取れるようになったこと自体が大きな前進です。戻りそうになる日があっても、それは失敗ではなく過程です。",
     keyHint:"「緩み始めた鎖」を確認し、他のカードを回復の道筋として読んでください。",
-    summary:"束縛から抜け出す力が戻っていること", personal:"依存、解放、欲望のコントロール、支配、本能。人の本能に対しての理解。恋人（6）より本能的、動物っぽい。" } },
+    summary:"束縛から抜け出す力が戻っていること", personal:"" } },
 { id:16, name:"塔", name_en:"The Tower", arcana:"major",
   upright:{ keywords:"崩壊、衝撃、覆る前提、避けられない変化。",
     text:"積み上げた前提が、外からの衝撃で崩れる局面です。痛みは本物ですが、崩れたのは「歪んだ土台の上の建物」であることが多い。更地は喪失であると同時に、初めて正しく建て直せる場所でもあります。",
@@ -851,7 +863,7 @@ const CARDS = [
   reversed:{ keywords:"崩壊の予兆、ぎりぎりの回避、引き延ばされる痛み。",
     text:"亀裂に気づきながら、目を逸らして持ちこたえている状態かもしれません。倒壊を先送りにするほど、修繕の選択肢は減っていきます。怖くても、ひびの入った箇所を自分から点検するほうが被害は小さく済みます。",
     keyHint:"「見て見ぬふりをしている亀裂」がどこかを探すのが読み解きの鍵です。",
-    summary:"限界の先送りが続いていること", personal:"予期してない出来事、崩れる、崩壊。考えを捨てる、価値観の変容。火の粉は22個。" } },
+    summary:"限界の先送りが続いていること", personal:"" } },
 { id:17, name:"星", name_en:"The Star", arcana:"major",
   upright:{ keywords:"希望、癒し、ひらめき、未来への信頼。",
     text:"嵐のあとの、静かな夜空のような時期です。すぐに現実が変わるわけではなくても、目指す方向ははっきり見えています。焦らず、今できる小さな行動を続けてください。回復と着想の両方が育つ時です。",
@@ -860,7 +872,7 @@ const CARDS = [
   reversed:{ keywords:"失望、理想と現実の乖離、悲観、希望の見失い。",
     text:"目標が見えなくなっているのは、目標が消えたからではなく、疲れで視界が曇っているだけかもしれません。理想と現在地の落差がきついなら、目標を諦めるのではなく中継地点を増やしてください。",
     keyHint:"「高すぎる理想」と「現在地」のあいだに何が足りないかを探してください。",
-    summary:"目標が一時的に見えにくくなっていること", personal:"潜在意識、次の道を照らす光、感性、可能性、自分を輝かせる、希望。7つの星は北斗七星。" } },
+    summary:"目標が一時的に見えにくくなっていること", personal:"" } },
 { id:18, name:"月", name_en:"The Moon", arcana:"major",
   upright:{ keywords:"不安、曖昧さ、幻想、潜在意識、揺らぎ。",
     text:"輪郭のはっきりしない不安が漂う時期です。情報が足りない状態では、想像が最悪の方向に膨らみがちです。今見えている「最悪の予想」は、事実というより疲れと不確かさの産物かもしれません。重大な判断は、状況がはっきりするまで保留が得策です。",
@@ -869,7 +881,7 @@ const CARDS = [
   reversed:{ keywords:"霧が晴れる、不安の解消、隠れていたものの露呈。",
     text:"長かった夜が明け始めています。正体不明だった不安の輪郭が見え、対処可能な形に変わっていきます。隠れていた事実が出てくることもありますが、それは霧の中を歩き続けるよりずっと良いことです。",
     keyHint:"「明らかになりつつあること」を軸に、全体を夜明けの物語として読んでください。",
-    summary:"霧が晴れ、実像が見え始めていること", personal:"不安、恐れ、揺れる、見通しが悪い、直感、ひみつ、想像。星で見つけた目標を実現させるための道。月の裏には太陽が控えている。" } },
+    summary:"霧が晴れ、実像が見え始めていること", personal:"" } },
 { id:19, name:"太陽", name_en:"The Sun", arcana:"major",
   upright:{ keywords:"成功、生命力、祝福、明るさ、素直な喜び。",
     text:"隠すもののない、まっすぐな成功と喜びの時です。難しく考える必要はありません。楽しいものを楽しい、嬉しいものを嬉しいと言ってよい──その素直さが人を集め、次の機会も連れてきます。",
@@ -878,7 +890,7 @@ const CARDS = [
   reversed:{ keywords:"自信の陰り、延期、曇りがちな気分、空元気。",
     text:"本来の調子が、疲れや遠慮で少し落ちています。失われたわけではなく、一時的に出せていないだけです。無理に明るく振る舞うより、小さな楽しみを具体的に予定へ入れて補給してください。",
     keyHint:"「空元気で覆っている本音」がどこにあるかを見てください。",
-    summary:"本来の調子が一時的に落ちていること", personal:"成果、成功、努力が報われる、明るい、満足。星と月の先にある新しい始まり。隠すものがない。" } },
+    summary:"本来の調子が一時的に落ちていること", personal:"" } },
 { id:20, name:"審判", name_en:"Judgement", arcana:"major",
   upright:{ keywords:"復活、覚醒、再評価、答えを出すとき。",
     text:"一度終わったと思っていたものが、形を変えて呼び戻される時です。過去の経験・挫折・保留にした夢が、今のあなたなら扱える課題として再登場します。応えるかどうか、返事を出す時です。",
@@ -887,7 +899,7 @@ const CARDS = [
   reversed:{ keywords:"後悔、過去への執着、チャンスの見送り。",
     text:"過去の判断を悔やむ声が大きくなって、今の機会が見えにくくなっています。過去は変えられませんが、過去の「意味」はこれからの行動で書き換えられます。うつむいたままだと、二度目の機会も見逃します。",
     keyHint:"「後悔に使っている時間」が「次の機会」を覆い隠していないか確認してください。",
-    summary:"過去への後悔が現在の機会を遮っていること", personal:"ターニングポイント、結果、決定する、決断する。蘇る、新しい始まり。全員が救われているわけではない。" } },
+    summary:"過去への後悔が現在の機会を遮っていること", personal:"" } },
 { id:21, name:"世界", name_en:"The World", arcana:"major",
   upright:{ keywords:"完成、統合、達成、円満、ひとつの物語の結び。",
     text:"長い道のりが、ひとつの完成形にたどり着きます。バラバラだった要素が噛み合い、円が閉じる感覚があるはずです。達成を十分に味わってください。次の物語は、この円の外側から始まります。",
@@ -896,7 +908,7 @@ const CARDS = [
   reversed:{ keywords:"未完成、あと一歩、閉じた世界、詰めの甘さ。",
     text:"9割まで来ているのに、最後のピースが嵌っていない状態です。原因は能力ではなく、「終わらせることへのためらい」かもしれません。完成させると次が始まってしまう──その怖さごと認めて、残りの一歩を。",
     keyHint:"「あと一歩で止まっているもの」と「止まっている本当の理由」を探してください。",
-    summary:"完成目前の足踏みが続いていること", personal:"成功、祝福、満足、完成。ここから始まった物語の終わり。" } },
+    summary:"完成目前の足踏みが続いていること", personal:"" } },
 
 /* ===== ワンド ===== */
 { id:22, name:"ワンドのエース", name_en:"Ace of Wands", arcana:"minor", suit:"wands",
@@ -907,7 +919,7 @@ const CARDS = [
   reversed:{ keywords:"意欲の低下、空回り、出だしの遅れ。",
     text:"火種はあるのに風が通らず、くすぶっています。大きく燃やそうとせず、まず薪を一本(小さな行動)足すことから始めてください。",
     keyHint:"「くすぶったままの意欲」がどこにあるかを探してください。",
-    summary:"熱意がくすぶって形にならないこと", personal:"火のエネルギーが純粋でキラキラしている。情熱の始まり、種。" } },
+    summary:"熱意がくすぶって形にならないこと", personal:"" } },
 { id:23, name:"ワンドの2", name_en:"Two of Wands", arcana:"minor", suit:"wands",
   upright:{ keywords:"展望、計画、選択肢の検討。",
     text:"手にした成果を眺めながら、次の一手を考える段階です。世界は思っているより広く、選択肢はまだ増やせます。地図を広げる時間を惜しまないで。",
@@ -916,7 +928,7 @@ const CARDS = [
   reversed:{ keywords:"優柔不断、視野の狭さ、現状維持。",
     text:"安全圏から出るのが怖くて、決断が延びています。完璧な計画を待つより、小さく試すほうが視界は開けます。",
     keyHint:"「安全圏に留まらせているもの」を探してください。",
-    summary:"踏み出せない足踏みが続いていること", personal:"選択、計画。" } },
+    summary:"踏み出せない足踏みが続いていること", personal:"" } },
 { id:24, name:"ワンドの3", name_en:"Three of Wands", arcana:"minor", suit:"wands",
   upright:{ keywords:"拡大、協力、遠くを見据えた期待。",
     text:"打った手が動き出し、結果を待つ時期です。焦らず、視線は遠くに保ったままで。動き出した流れを信じてよい段階です。",
@@ -925,7 +937,7 @@ const CARDS = [
   reversed:{ keywords:"見通しの甘さ、遅延、期待外れ。",
     text:"予定どおりに結果が返ってこず、計画の見直しが必要かもしれません。自分を責めずに、前提のどこが甘かったかを点検してください。",
     keyHint:"「甘かった見積もり」がどこかを確かめてください。",
-    summary:"計画に修正が必要になっていること", personal:"発展、協力。" } },
+    summary:"計画に修正が必要になっていること", personal:"" } },
 { id:25, name:"ワンドの4", name_en:"Four of Wands", arcana:"minor", suit:"wands",
   upright:{ keywords:"祝福、安定、ひと区切りの喜び。",
     text:"小さくても確かな達成を祝ってよい時です。区切りを祝うことは、次の力を蓄える儀式でもあります。",
@@ -934,7 +946,7 @@ const CARDS = [
   reversed:{ keywords:"不安定な土台、素直に祝えない事情、足踏み。",
     text:"喜びたいのに、どこか落ち着かない揺らぎがあるようです。形だけ整える前に、土台のぐらつきを確かめてください。",
     keyHint:"「祝えない引っかかり」の正体を探してください。",
-    summary:"土台の揺らぎが落ち着かなさを生んでいること", personal:"祝福、安定。" } },
+    summary:"土台の揺らぎが落ち着かなさを生んでいること", personal:"" } },
 { id:26, name:"ワンドの5", name_en:"Five of Wands", arcana:"minor", suit:"wands",
   upright:{ keywords:"競争、切磋琢磨、意見のぶつかり合い。",
     text:"衝突はありますが、悪意のない揉まれ合いです。ぶつかることで削れるのは角であって、芯ではありません。",
@@ -943,7 +955,7 @@ const CARDS = [
   reversed:{ keywords:"争いの回避、内輪もめ、無益な消耗。",
     text:"争点のはっきりしない小競り合いに、力を吸われていませんか。降りてよい土俵は降りるのも技術です。",
     keyHint:"「本当は戦わなくていい争い」を見極めてください。",
-    summary:"不毛な消耗戦に巻き込まれていること", personal:"混乱、活性化。キラキラした議論、自分をガンガン表現していく感じ。" } },
+    summary:"不毛な消耗戦に巻き込まれていること", personal:"" } },
 { id:27, name:"ワンドの6", name_en:"Six of Wands", arcana:"minor", suit:"wands",
   upright:{ keywords:"勝利、承認、称賛。",
     text:"努力が人の目に届き、認められる時です。素直に受け取ることも、称えてくれた人への礼儀のうちです。",
@@ -952,7 +964,7 @@ const CARDS = [
   reversed:{ keywords:"傲慢、評価されない努力、報せの遅れ。",
     text:"評価が遅れているか、評価と実感がずれています。他人の拍手を待つ間も、自分では自分を採点しておいてください。",
     keyHint:"「評価とのずれ」がどこで起きているかを見てください。",
-    summary:"努力と評価が噛み合っていないこと", personal:"目標達成、自信。" } },
+    summary:"努力と評価が噛み合っていないこと", personal:"" } },
 { id:28, name:"ワンドの7", name_en:"Seven of Wands", arcana:"minor", suit:"wands",
   upright:{ keywords:"防戦、粘り、立場を守る勇気。",
     text:"攻められてはいますが、位置はあなたが有利です。守り抜く価値のあるものを見失わずに、粘ってください。",
@@ -961,7 +973,7 @@ const CARDS = [
   reversed:{ keywords:"圧倒される、守り疲れ、譲歩。",
     text:"守り続けて息が上がっています。全部を守ろうとせず、どうしても譲れない一点まで防衛線を下げる判断を。",
     keyHint:"「手放してよい防衛線」を探してください。",
-    summary:"守り疲れが限界に近づいていること", personal:"交渉、主導権。" } },
+    summary:"守り疲れが限界に近づいていること", personal:"" } },
 { id:29, name:"ワンドの8", name_en:"Eight of Wands", arcana:"minor", suit:"wands",
   upright:{ keywords:"急展開、スピード、追い風。",
     text:"物事が一気に動き出します。迷っている時間のほうがコストになる時期なので、返事も行動も早めに。",
@@ -970,7 +982,7 @@ const CARDS = [
   reversed:{ keywords:"停滞、行き違い、焦りの空転。",
     text:"急ぎたいのに進まない、連絡が噛み合わない──そんなもどかしさの時です。焦って矢を増やすより、一本を確実に。",
     keyHint:"「行き違いの発生源」を確かめてください。",
-    summary:"流れが滞り空転していること", personal:"知らせ、幸運、勢い。なんかいいことありそう！" } },
+    summary:"流れが滞り空転していること", personal:"" } },
 { id:30, name:"ワンドの9", name_en:"Nine of Wands", arcana:"minor", suit:"wands",
   upright:{ keywords:"警戒、粘り強さ、あと少しの辛抱。",
     text:"傷を負いながらも、まだ立てています。ここまで守ってきたこと自体が実力です。最後のひと踏ん張りの手前にいます。",
@@ -979,7 +991,7 @@ const CARDS = [
   reversed:{ keywords:"疲弊、疑心暗鬼、限界のサイン。",
     text:"警戒し続けた心が擦り減っています。全方位を警戒するのはもう限界。信頼できる誰かに背中を預ける練習を。",
     keyHint:"「過剰な警戒」がどこに向いているかを見てください。",
-    summary:"張り詰めた警戒が心を削っていること", personal:"耐える、もう一押し、忍耐。10を完全体とすると、目標達成まで油断しない。" } },
+    summary:"張り詰めた警戒が心を削っていること", personal:"" } },
 { id:31, name:"ワンドの10", name_en:"Ten of Wands", arcana:"minor", suit:"wands",
   upright:{ keywords:"重責、抱え込み、ゴール目前の重い荷。",
     text:"背負っているものが多すぎますが、ゴールは見えています。全部運ぶ必要が本当にあるか、荷物の点検を。",
@@ -988,7 +1000,7 @@ const CARDS = [
   reversed:{ keywords:"手放す、負担の分散、限界の自覚。",
     text:"限界を認められたこと自体が前進です。降ろした荷物は、あなたの価値を減らしません。",
     keyHint:"「降ろしてよい荷物」を特定するのが鍵です。",
-    summary:"荷を降ろす転換点に来ていること", personal:"重荷。たくさん抱えてるけど、ゴールのお家も描いてある。" } },
+    summary:"荷を降ろす転換点に来ていること", personal:"" } },
 { id:32, name:"ワンドのペイジ", name_en:"Page of Wands", arcana:"minor", suit:"wands",
   upright:{ keywords:"好奇心、情熱的な知らせ、冒険心の芽。",
     text:"新しい「面白そう」が届いています。上手にやろうとせず、下手なまま始める許可を自分に出してください。",
@@ -1044,7 +1056,7 @@ const CARDS = [
   reversed:{ keywords:"不調和、誤解、すれ違う想い。",
     text:"悪意のないすれ違いが積もっています。察してもらうのを待つより、言葉にして渡すほうが早く解けます。",
     keyHint:"「言葉にしていない想い」を探してください。",
-    summary:"小さなすれ違いが積もっていること", personal:"調和、パートナーシップ、対話、新しい出会い。ふたつの間から生まれるエネルギー。" } },
+    summary:"小さなすれ違いが積もっていること", personal:"" } },
 { id:38, name:"カップの3", name_en:"Three of Cups", arcana:"minor", suit:"cups",
   upright:{ keywords:"友情、祝宴、分かち合う喜び。",
     text:"喜びは分け合うほど増える時期です。人と祝う予定を、意識して作ってみてください。",
@@ -1053,7 +1065,7 @@ const CARDS = [
   reversed:{ keywords:"馴れ合い、享楽への傾き、輪の外の感覚。",
     text:"楽しいはずの輪の中で、少し置いていかれた感覚があるかもしれません。無理に合わせるより、深く話せる一人を。",
     keyHint:"「輪と自分の距離感」を確かめてください。",
-    summary:"賑わいと本音の距離が開いていること", personal:"喜び、交流。" } },
+    summary:"賑わいと本音の距離が開いていること", personal:"" } },
 { id:39, name:"カップの4", name_en:"Four of Cups", arcana:"minor", suit:"cups",
   upright:{ keywords:"倦怠、無関心、機会の見落とし。",
     text:"今あるものに飽きて、差し出されている新しい機会が見えていません。つまらなさは、視線を変える合図です。",
@@ -1062,7 +1074,7 @@ const CARDS = [
   reversed:{ keywords:"気づき、停滞からの脱出、新しい興味。",
     text:"長い気だるさから、顔を上げるタイミングが来ています。小さな「ちょっと気になる」を拾ってください。",
     keyHint:"「戻り始めた興味」を軸に読んでください。",
-    summary:"停滞から顔を上げつつあること", personal:"無関心、熟考。答えが出ているのに手を出していない。チャンスが来ているのに悩んでいる。変わるのが怖い。" } },
+    summary:"停滞から顔を上げつつあること", personal:"" } },
 { id:40, name:"カップの5", name_en:"Five of Cups", arcana:"minor", suit:"cups",
   upright:{ keywords:"喪失、後悔、こぼれた杯ばかり見る心。",
     text:"失ったものの存在感が大きい時期です。悲しむ時間は必要ですが、まだ手元に残っているものがあることも、頭の隅に。",
@@ -1071,7 +1083,7 @@ const CARDS = [
   reversed:{ keywords:"受容、立ち直り、残された杯への視線。",
     text:"悲しみに区切りがつき始めています。失ったものを忘れるのではなく、抱えたまま歩ける形に変わっていく時です。",
     keyHint:"「回復の兆し」を軸に全体を読んでください。",
-    summary:"悲しみから顔を上げ始めていること", personal:"悲しみ。残っているものがある所に気づく。" } },
+    summary:"悲しみから顔を上げ始めていること", personal:"" } },
 { id:41, name:"カップの6", name_en:"Six of Cups", arcana:"minor", suit:"cups",
   upright:{ keywords:"郷愁、無邪気さ、過去からの優しい贈り物。",
     text:"懐かしいものが心を温めてくれる時です。過去の楽しかった記憶は、今を生きる燃料として使えます。",
@@ -1080,7 +1092,7 @@ const CARDS = [
   reversed:{ keywords:"過去への執着、思い出への逃避。",
     text:"思い出の中は安全ですが、時間が止まっています。過去を美化するほど、現在が色あせて見える仕掛けに注意を。",
     keyHint:"「逃げ込んでいる思い出」がないか確かめてください。",
-    summary:"過去に留まり足が止まっていること", personal:"初心に返る。" } },
+    summary:"過去に留まり足が止まっていること", personal:"" } },
 { id:42, name:"カップの7", name_en:"Seven of Cups", arcana:"minor", suit:"cups",
   upright:{ keywords:"夢想、選択肢の幻惑、雲の上の願望。",
     text:"選択肢が多すぎて、どれも現実味が薄い状態です。全部を眺める段階は終わり。一つだけ地上に降ろして具体化を。",
@@ -1089,7 +1101,7 @@ const CARDS = [
   reversed:{ keywords:"現実への覚醒、決断、幻想の整理。",
     text:"夢から覚めて、選ぶべきものが絞れてきています。捨てた選択肢を惜しまないこと。絞れたこと自体が前進です。",
     keyHint:"「絞り込まれた本命」を中心に読んでください。",
-    summary:"幻想が整理され的が絞れてきたこと", personal:"空想。" } },
+    summary:"幻想が整理され的が絞れてきたこと", personal:"" } },
 { id:43, name:"カップの8", name_en:"Eight of Cups", arcana:"minor", suit:"cups",
   upright:{ keywords:"立ち去る決意、探求への旅立ち、手放し。",
     text:"積み上げたものを置いて、次を探しに行く決意の時です。逃げではなく卒業です。感謝だけ置いて、前へ。",
@@ -1098,7 +1110,7 @@ const CARDS = [
   reversed:{ keywords:"迷い、戻るか進むかの逡巡、離れきれない未練。",
     text:"去ると決めたのに、足が半分残っています。宙吊りの時間が一番消耗します。期限を切って決めましょう。",
     keyHint:"「未練の正体」を探してください。",
-    summary:"去るか留まるかの宙吊りが続いていること", personal:"手放し、次のステップ。" } },
+    summary:"去るか留まるかの宙吊りが続いていること", personal:"" } },
 { id:44, name:"カップの9", name_en:"Nine of Cups", arcana:"minor", suit:"cups",
   upright:{ keywords:"満足、願いの成就、心の充足。",
     text:"望んでいたことが形になり、満ち足りた時間が訪れます。「これで十分」と言える感覚は、それ自体が財産です。",
@@ -1107,7 +1119,7 @@ const CARDS = [
   reversed:{ keywords:"慢心、満たされない虚栄、上辺の満足。",
     text:"満たされているはずなのに、どこか空虚──それは他人の物差しで満足を測っているサインかもしれません。自分の物差しに戻る時です。",
     keyHint:"「誰の物差しで測っているか」を確かめてください。",
-    summary:"満足の物差しがずれていること", personal:"成功、叶う。" } },
+    summary:"満足の物差しがずれていること", personal:"" } },
 { id:45, name:"カップの10", name_en:"Ten of Cups", arcana:"minor", suit:"cups",
   upright:{ keywords:"円満、家族的な幸福、心の安住。",
     text:"身近な人との関係が、穏やかな完成形に近づいています。特別なことのない一日を、幸福と呼べる時期です。",
@@ -1116,7 +1128,7 @@ const CARDS = [
   reversed:{ keywords:"身近な不和、理想と現実の落差、形だけの円満。",
     text:"「幸せなはず」という理想が、現実の小さな軋みを見えにくくしています。完璧な円満より、修理しながら続く関係を。",
     keyHint:"「見ないふりをしている軋み」を探してください。",
-    summary:"円満の裏で小さな軋みが鳴っていること", personal:"幸福。" } },
+    summary:"円満の裏で小さな軋みが鳴っていること", personal:"" } },
 { id:46, name:"カップのペイジ", name_en:"Page of Cups", arcana:"minor", suit:"cups",
   upright:{ keywords:"感受性、優しい知らせ、素直な心。",
     text:"柔らかい感受性が開いています。ふとした感動や小さな親切が、思いがけない扉を開く時です。",
@@ -1163,7 +1175,7 @@ const CARDS = [
   reversed:{ keywords:"混乱、誤った判断、言葉の刃。",
     text:"思考が絡まり、言葉が凶器になりやすい時です。結論を急がず、判断を一晩寝かせる余裕を。",
     keyHint:"「切れ味が裏目に出ている場面」を探してください。",
-    summary:"思考の切れ味が乱れていること", personal:"風のエネルギーが純粋でキラキラしている。思考の始まり、種。" } },
+    summary:"思考の切れ味が乱れていること", personal:"" } },
 { id:51, name:"ソードの2", name_en:"Two of Swords", arcana:"minor", suit:"swords",
   upright:{ keywords:"膠着、決断の保留、目隠しの均衡。",
     text:"見ないことでバランスを保っている状態です。この均衡は仮のもの。目隠しを外すのが怖くても、情報を集めることから。",
@@ -1172,7 +1184,7 @@ const CARDS = [
   reversed:{ keywords:"板挟みの限界、迫られる決断、外れる目隠し。",
     text:"保留の賞味期限が切れ、決断が外から迫ってきます。追い込まれて選ぶ前に、自分の意志で選び直すほうが後悔は少ない。",
     keyHint:"「迫られている二択」の前提を疑ってください。",
-    summary:"保留の限界が来ていること", personal:"選択を迷う、現状維持。" } },
+    summary:"保留の限界が来ていること", personal:"" } },
 { id:52, name:"ソードの3", name_en:"Three of Swords", arcana:"minor", suit:"swords",
   upright:{ keywords:"心の痛み、悲しみ、真実による傷。",
     text:"避けられない痛みを通過している時です。傷は真実に触れた証拠でもあります。痛みを否定せず、手当てを最優先に。",
@@ -1181,7 +1193,7 @@ const CARDS = [
   reversed:{ keywords:"癒えかけの傷、痛みの長期化、赦しへの途上。",
     text:"傷は塞がり始めていますが、時々疼きます。回復は一直線ではありません。ぶり返す日も、後退ではなく過程です。",
     keyHint:"「癒えかけている傷」の扱い方を軸に読んでください。",
-    summary:"傷が癒える途上にあること", personal:"心の痛み。" } },
+    summary:"傷が癒える途上にあること", personal:"" } },
 { id:53, name:"ソードの4", name_en:"Four of Swords", arcana:"minor", suit:"swords",
   upright:{ keywords:"休息、静養、戦線離脱の勧め。",
     text:"働き続けた心身に、意図的な休止が必要です。休むことは戦略のうち。予定に「何もしない時間」を組み込んで。",
@@ -1190,7 +1202,7 @@ const CARDS = [
   reversed:{ keywords:"休めない焦り、回復の遅れ、擦り減りの兆し。",
     text:"休んでいるつもりで、頭が働き続けていませんか。回復には「休む技術」が要ります。眠る前の情報を減らすことから。",
     keyHint:"「休息を妨げているもの」を探してください。",
-    summary:"休めない状態が続いていること", personal:"休息。" } },
+    summary:"休めない状態が続いていること", personal:"" } },
 { id:54, name:"ソードの5", name_en:"Five of Swords", arcana:"minor", suit:"swords",
   upright:{ keywords:"虚しい勝利、対立の後味、勝ち方の問題。",
     text:"勝てたとしても何かを失う戦い方になっていないでしょうか。「勝つこと」と「望む結果を得ること」は別物です。",
@@ -1199,7 +1211,7 @@ const CARDS = [
   reversed:{ keywords:"和解の糸口、撤退の決断、後味の清算。",
     text:"不毛な争いから降りる道が見えてきます。負けを認めるのではなく、土俵を変えるのだと考えてください。",
     keyHint:"「降りることで得られるもの」を探してください。",
-    summary:"争いから降りる転機にあること", personal:"戦い（むなしい）。暖簾に腕押しみたいなイメージ。" } },
+    summary:"争いから降りる転機にあること", personal:"" } },
 { id:55, name:"ソードの6", name_en:"Six of Swords", arcana:"minor", suit:"swords",
   upright:{ keywords:"移行、静かな旅立ち、穏やかな水域へ。",
     text:"荒れた場所から、静かな場所への移動が始まっています。劇的ではないけれど、確実に楽になる方向です。",
@@ -1208,7 +1220,7 @@ const CARDS = [
   reversed:{ keywords:"移行の停滞、重い積み荷、戻ろうとする流れ。",
     text:"前に進みたいのに、過去のしがらみが足を重くしています。全部は運べません。何を置いていくかの選択を。",
     keyHint:"「足を重くしている積み荷」を探してください。",
-    summary:"過去の重さが移行を妨げていること", personal:"環境の変化。" } },
+    summary:"過去の重さが移行を妨げていること", personal:"" } },
 { id:56, name:"ソードの7", name_en:"Seven of Swords", arcana:"minor", suit:"swords",
   upright:{ keywords:"策略、単独行動、正面突破以外の道。",
     text:"正攻法が最善とは限らない局面です。ただし賢さとずるさの境界には注意。誰かの信頼を担保にする策は高くつきます。",
@@ -1217,7 +1229,7 @@ const CARDS = [
   reversed:{ keywords:"露見、自己欺瞞、誤魔化しの限界。",
     text:"隠しごとや誤魔化しが、続けるほど重くなっています。自分から明かすのと露見するのとでは、条件が全く違います。",
     keyHint:"「隠しているつもりのもの」を確かめてください。",
-    summary:"誤魔化しが限界に近づいていること", personal:"知恵、本音をかくす。" } },
+    summary:"誤魔化しが限界に近づいていること", personal:"" } },
 { id:57, name:"ソードの8", name_en:"Eight of Swords", arcana:"minor", suit:"swords",
   upright:{ keywords:"束縛感、身動きの取れなさ、思い込みの檻。",
     text:"縛られているように感じますが、縄の多くは「〜すべき」「どうせ無理」という思い込みです。一本ずつ、事実かどうか確かめて。",
@@ -1226,7 +1238,7 @@ const CARDS = [
   reversed:{ keywords:"檻からの脱出、視界の回復、自由の再発見。",
     text:"縛っていたものの正体が見え、動ける範囲が広がっていきます。久しぶりの自由は少し怖いものですが、それは正常な感覚です。",
     keyHint:"「外れかけている縄」を軸に読んでください。",
-    summary:"束縛から抜け出しつつあること", personal:"制限されている（自分で）。" } },
+    summary:"束縛から抜け出しつつあること", personal:"" } },
 { id:58, name:"ソードの9", name_en:"Nine of Swords", arcana:"minor", suit:"swords",
   upright:{ keywords:"不安、眠れない夜、頭の中の嵐。",
     text:"夜の考えごとは、実際より数倍暗く見える性質があります。今の不安は「事実」と「想像」が混ざった状態。紙に書き出して仕分けを。",
@@ -1235,7 +1247,7 @@ const CARDS = [
   reversed:{ keywords:"夜明け、不安の正体判明、回復の兆し。",
     text:"最悪を想像した夜が明け、不安の実寸が見え始めます。思っていたより対処可能なはずです。一人で抱えず、口に出すことも回復を早めます。",
     keyHint:"「実寸が見えてきた不安」を軸に読んでください。",
-    summary:"不安の霧が晴れ始めていること", personal:"不安、思い込み。" } },
+    summary:"不安の霧が晴れ始めていること", personal:"" } },
 { id:59, name:"ソードの10", name_en:"Ten of Swords", arcana:"minor", suit:"swords",
   upright:{ keywords:"区切りの底、終焉、夜明け前。",
     text:"ひとつの物事が完全に終わった状態です。ただし底に着いたということは、これ以上落ちないということ。ここからの方角は上しかありません。",
@@ -1244,7 +1256,7 @@ const CARDS = [
   reversed:{ keywords:"回復の始まり、最悪期の終了、起き上がり。",
     text:"いちばん苦しい時期が過ぎ、ゆっくり起き上がる段階です。急がなくて大丈夫。回復の速度は他人と比べるものではありません。",
     keyHint:"「回復の最初の一歩」を軸に読んでください。",
-    summary:"底から起き上がり始めていること", personal:"転換期。" } },
+    summary:"底から起き上がり始めていること", personal:"" } },
 { id:60, name:"ソードのペイジ", name_en:"Page of Swords", arcana:"minor", suit:"swords",
   upright:{ keywords:"好奇心の目、観察、情報収集。",
     text:"情報を集め、状況を観察するのに適した時です。結論を出す前に、もう少し材料を増やしてよい段階です。",
@@ -1300,7 +1312,7 @@ const CARDS = [
   reversed:{ keywords:"手一杯、優先順位の崩壊、綱渡りの限界。",
     text:"回しているつもりが、回されています。全部を宙に浮かせ続けるのは無理です。一つ、地面に置いてください。",
     keyHint:"「置くべき一つ」を特定するのが鍵です。",
-    summary:"やりくりが限界を超えかけていること", personal:"バランス、精神と体、対極するもの。" } },
+    summary:"やりくりが限界を超えかけていること", personal:"" } },
 { id:66, name:"ペンタクルの3", name_en:"Three of Pentacles", arcana:"minor", suit:"pentacles",
   upright:{ keywords:"協働、技術の評価、チームでの建設。",
     text:"一人ではなく、組んで作る段階です。あなたの技術は評価されています。役割分担を信頼して。",
@@ -1318,7 +1330,7 @@ const CARDS = [
   reversed:{ keywords:"手放しの時、執着の緩み、浪費への振れ。",
     text:"握るか手放すかの振り子が動いています。全部握るでも全部手放すでもなく、「何のために持つか」に立ち返って。",
     keyHint:"「持つ目的を失ったもの」を探してください。",
-    summary:"所有との関係が変わり目にあること", personal:"大切なもの、守り。" } },
+    summary:"所有との関係が変わり目にあること", personal:"" } },
 { id:68, name:"ペンタクルの5", name_en:"Five of Pentacles", arcana:"minor", suit:"pentacles",
   upright:{ keywords:"困窮、孤立感、支えの見落とし。",
     text:"物心どちらかの寒さの中にいます。ただ、すぐそばに使える助け(人・制度・窓口)があるのに気づいていない構図でもあります。助けを求めることは敗北ではありません。",
@@ -1327,7 +1339,7 @@ const CARDS = [
   reversed:{ keywords:"回復の始まり、支援の到来、寒さの峠越え。",
     text:"一番苦しい時期は峠を越えつつあります。差し出された手は、遠慮せず掴んでください。返すのは回復してからで十分です。",
     keyHint:"「差し出されている手」を軸に読んでください。",
-    summary:"困窮の峠を越え始めていること", personal:"困難、孤立。" } },
+    summary:"困窮の峠を越え始めていること", personal:"" } },
 { id:69, name:"ペンタクルの6", name_en:"Six of Pentacles", arcana:"minor", suit:"pentacles",
   upright:{ keywords:"与える・受け取る、援助、循環する豊かさ。",
     text:"与えることと受け取ることの流れが生まれています。今どちらの立場でも、この循環に参加していること自体が財産です。",
@@ -1336,7 +1348,7 @@ const CARDS = [
   reversed:{ keywords:"不均衡な施し、下心、貸し借りの歪み。",
     text:"与える側と受け取る側の力関係が歪んでいませんか。「善意」の形をした支配や、返せない借りに注意を。",
     keyHint:"「対等でないやり取り」を探してください。",
-    summary:"与え方・受け取り方が歪んでいること", personal:"分けあい、バランス。" } },
+    summary:"与え方・受け取り方が歪んでいること", personal:"" } },
 { id:70, name:"ペンタクルの7", name_en:"Seven of Pentacles", arcana:"minor", suit:"pentacles",
   upright:{ keywords:"成長待ち、経過の評価、辛抱の投資。",
     text:"植えたものが育つのを待つ段階です。焦って引き抜けば台無しに。今できるのは、水やりと観察の継続です。",
@@ -1354,7 +1366,7 @@ const CARDS = [
   reversed:{ keywords:"惰性の作業、質より量、雑さの露呈。",
     text:"手が慣れて、心が抜けています。量をこなすことが目的化していないか、一つの仕事を丁寧にやり直してみて。",
     keyHint:"「惰性になった作業」を探してください。",
-    summary:"作業が惰性に流れていること", personal:"集中、努力。" } },
+    summary:"作業が惰性に流れていること", personal:"" } },
 { id:72, name:"ペンタクルの9", name_en:"Nine of Pentacles", arcana:"minor", suit:"pentacles",
   upright:{ keywords:"自立した豊かさ、成熟、一人で満ちる庭。",
     text:"自分の力で築いた環境で、静かに満ちている状態です。誰かに証明する必要のない豊かさを、堂々と味わってください。",
@@ -1363,7 +1375,7 @@ const CARDS = [
   reversed:{ keywords:"見栄、他人軸の豊かさ、孤独な城。",
     text:"満たされているはずなのに満たされない──それは暮らしが他人に見せるためのものになっているからかもしれません。自分のための一つを取り戻して。",
     keyHint:"「誰のための豊かさか」を問い直してください。",
-    summary:"豊かさが他人軸に傾いていること", personal:"実り、豊かさ。" } },
+    summary:"豊かさが他人軸に傾いていること", personal:"" } },
 { id:73, name:"ペンタクルの10", name_en:"Ten of Pentacles", arcana:"minor", suit:"pentacles",
   upright:{ keywords:"継承、家族的な繁栄、長く続く土台。",
     text:"一代で終わらない、長い時間軸の豊かさに関わっています。受け取ったものと、渡していくもの。その連なりの中に自分を置いてみて。",
@@ -1372,7 +1384,7 @@ const CARDS = [
   reversed:{ keywords:"身内のもめごと、伝統の重荷、土台の綻び。",
     text:"「家」や「続いてきたもの」が重荷になっていませんか。継ぐことと縛られることは別です。何を残し、何を降ろすかの整理を。",
     keyHint:"「重荷になっている継承」を探してください。",
-    summary:"受け継いだものが重荷になっていること", personal:"家族、自分を振り返る。" } },
+    summary:"受け継いだものが重荷になっていること", personal:"" } },
 { id:74, name:"ペンタクルのペイジ", name_en:"Page of Pentacles", arcana:"minor", suit:"pentacles",
   upright:{ keywords:"学びの芽、堅実な向上心、実務の入り口。",
     text:"新しい学びや実務に、真面目な芽が出ています。地味に見えても、この芽は根がしっかりしています。",
@@ -1412,6 +1424,99 @@ const CARDS = [
 ];
 
 /* ===================== アプリ本体 ===================== */
+/* 正位置のキーワードとひとこと(一般的な意味＋わたしの読み)。ここを書き換えれば文が変わる */
+const WORDS = {
+ "0": {
+  "kw": "はじまり",
+  "msg": "準備が整っていなくても足が出るならそれが答え。崖に見える場所はチャンスの入口かもしれない。"
+ },
+ "1": {
+  "kw": "準備完了",
+  "msg": "必要なものはもう手元にある。あとはやると決めるだけ。"
+ },
+ "2": {
+  "kw": "計画はできている",
+  "msg": "頭の中ではもう答えが出ている。動く前に何を確かめたいんだろう。"
+ },
+ "3": {
+  "kw": "満たされている",
+  "msg": "もう受け取っているものに目を向ける。与えられた豊かさは遠慮せず味わっていい。"
+ },
+ "4": {
+  "kw": "自分でつかむ",
+  "msg": "欲しいものを自分でつかむには自分のルールがいる。何を守りたいのかを決めてみる。"
+ },
+ "5": {
+  "kw": "信頼",
+  "msg": "誰の言葉なら素直に聞けるか。信じられる助言は自分の本音と同じ方を向いている。"
+ },
+ "6": {
+  "kw": "決める",
+  "msg": "損得より先に心が動いた方がある。本心はもう選んでいるのかも。"
+ },
+ "7": {
+  "kw": "決めて進む",
+  "msg": "相反する気持ちを両方連れたまま進んでいい。主導権は自分が握っている。"
+ },
+ "8": {
+  "kw": "手なずける",
+  "msg": "抑え込むんじゃなくてやさしく扱う。自分の本能や情熱とどう付き合いたいか。"
+ },
+ "9": {
+  "kw": "内観",
+  "msg": "答えを外に探すのを一度やめてみる。内側の灯りで足元は見える。"
+ },
+ "10": {
+  "kw": "良いタイミング",
+  "msg": "流れが変わる時は内側でも何かに気づいている。その気づきに乗ってみる。"
+ },
+ "11": {
+  "kw": "フラットな視点",
+  "msg": "思い込みを外して事実だけを並べてみる。本当は何が起きているんだろう。"
+ },
+ "12": {
+  "kw": "視点を変える",
+  "msg": "動けない時間は見方を変える時間。逆さから見ると何が見えるか。"
+ },
+ "13": {
+  "kw": "区切り",
+  "msg": "終わらせたいと思っていることはないか。区切りの先に次のステージがある。"
+ },
+ "14": {
+  "kw": "中庸",
+  "msg": "どちらかに偏らず混ぜ合わせてみる。頭で考えていることと心が感じていることは重なっているか。"
+ },
+ "15": {
+  "kw": "本能",
+  "msg": "やめられないことの奥には本当に欲しいものがある。それを知っていれば振り回されにくい。"
+ },
+ "16": {
+  "kw": "価値観の変容",
+  "msg": "崩れるのは古い考えの方。手放したあとに何が残るかを見てみる。"
+ },
+ "17": {
+  "kw": "希望",
+  "msg": "次の道を照らす光はもう見えている。こうなりたいを素直に認めてみる。"
+ },
+ "18": {
+  "kw": "揺れる",
+  "msg": "見通しが悪い時は不安と直感が混ざりやすい。月の裏には太陽が控えている。"
+ },
+ "19": {
+  "kw": "隠すものがない",
+  "msg": "努力が報われやすい時。うれしい気持ちはそのまま出していい。"
+ },
+ "20": {
+  "kw": "決断する",
+  "msg": "ターニングポイントが来ている。もう一度やりたいことは何だろう。"
+ },
+ "21": {
+  "kw": "完成",
+  "msg": "ひとつの物語が終わるところ。ここまで来た自分を認めてから次へ。"
+ }
+};
+const wordOf = item => item.dir==='upright' ? WORDS[item.card.id] : null;
+
 const board = document.getElementById('board');
 const overall = document.getElementById('overall');
 let draw = [];
@@ -1422,7 +1527,11 @@ function pick(pool, n){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a.slice(0,n);
 }
-const flip = () => Math.random() < 0.5 ? 'upright' : 'reversed';
+let revOn = (()=>{try{return localStorage.getItem('tarotRev')!=='off';}catch(e){return true;}})();
+function setRev(on){ revOn=on; try{localStorage.setItem('tarotRev',on?'on':'off');}catch(e){}
+  document.getElementById('revOnBtn').classList.toggle('on',on);
+  document.getElementById('revOffBtn').classList.toggle('on',!on); }
+const flip = () => (revOn && Math.random() < 0.5) ? 'reversed' : 'upright';
 
 function faceDownHTML(i, isKey, posLabel){
   return `<div class="tcard facedown ${isKey?'keyback':''}" id="slot${i}" onclick="reveal(${i})">
@@ -1441,9 +1550,10 @@ function faceHTML(item){
     <img class="cimg ${isRev?'revimg':''}" src="img/${item.card.id}.png" alt="${item.card.name}" onerror="this.style.display='none'">
     <div class="cname">${item.card.name}<small>${item.card.name_en}</small></div>
     <span class="dir ${isRev?'rev':''}">${isRev?'逆位置':'正位置'}</span>
+    ${wordOf(item) ? `<div class="myword"><b>${wordOf(item).kw}</b>${wordOf(item).msg}</div>` : ''}
     <div class="kw">${m.keywords}</div>
     ${body}
-    ${m.personal ? `<div class="personal">${m.personal}</div>` : ''}`;
+    ${(!wordOf(item) && m.personal) ? `<div class="personal">${m.personal}</div>` : ''}`;
 }
 
 function reveal(i){
@@ -1681,8 +1791,9 @@ function showOverall(){
   let text = '';
   if(draw.length === 1){
     const m = draw[0], mm = m.card[m.dir];
+    const w = wordOf(m);
     text = `今日の一枚は「${m.card.name}(${dirLabel(m.dir)})」。${mm.summary}──それがこの一枚のメッセージです。`+
-      (mm.personal ? `<br><br>わたしの読み：${mm.personal}` : '');
+      (w ? `<br><br><b>${w.kw}</b><br>${w.msg}` : (mm.personal ? `<br><br>${mm.personal}` : ''));
   } else {
     const [a,b,c] = draw;
     const am=a.card[a.dir], bm=b.card[b.dir], cm=c.card[c.dir];
@@ -2206,6 +2317,7 @@ function deleteRecord(id){
   persistRecords(loadRecords().filter(r=>r.id!==id));
   renderRecords();
 }
+setRev(revOn);
 </script>
 </body>
 </html>
