@@ -2200,8 +2200,7 @@ function revealAllSimple(){
 
 function drawOne(){
   setActive('btn1');
-  const majors = CARDS.filter(c=>c.arcana==='major');
-  const main = pick(majors,1)[0];
+  const main = pick(CARDS,1)[0];
   setup([{card:main, dir:flip(), pos:'今日の一枚', isKey:false}]);
 }
 
