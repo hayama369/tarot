@@ -618,6 +618,11 @@
   .myword{margin:10px 0 4px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.07);
     border:1px solid rgba(200,225,250,.22);line-height:1.8;font-size:.9rem;text-align:left}
   .myword b{display:block;font-size:1.05rem;color:#fff;letter-spacing:.08em;margin-bottom:4px}
+  .rthumbs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+  .rthumb{width:62px;margin:0;text-align:center}
+  .rthumb img{width:100%;border-radius:5px;display:block;box-shadow:0 0 8px rgba(160,200,255,.25)}
+  .rthumb img.rev{transform:rotate(180deg)}
+  .rthumb figcaption{font-size:.58rem;color:var(--silver2);margin-top:3px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -2801,15 +2806,15 @@ function saveReading(areaId){
   const mode = area.dataset.mode;
   let title, cards;
   if(mode === 'fortune'){
-    title = draw.length===2 ? 'ワンオラクル' : draw.length===4 ? 'スリーカード' : 'じっくりタロット';
-    cards = draw.map(x=>({pos:x.pos, name:x.card.name, dir:x.dir}));
+    title = draw.length===1 ? 'ワンオラクル' : draw.length===3 ? 'スリーカード' : 'じっくりタロット';
+    cards = draw.map(x=>({pos:x.pos, name:x.card.name, id:x.card.id, dir:x.dir}));
   } else {
     const tIn = area.querySelector('input.stitle');
     const tVal = tIn ? tIn.value.trim() : '';
     title = '調べる:' + (tVal || lkLayoutName || LK_TITLES[lkMode] || 'カスタム');
     cards = lkSlots.filter(s=>s.cardId!==null).map(s=>{
       const c = CARDS.find(cc=>cc.id===s.cardId);
-      return {pos:s.label, name:c.name, dir:s.dir};
+      return {pos:s.label, name:c.name, id:c.id, dir:s.dir};
     });
   }
   const recs = loadRecords();
@@ -2834,14 +2839,23 @@ function renderRecords(){
     list.innerHTML = `<div class="norec">まだ記録はありません</div>`;
     return;
   }
+  const fixTitle = r => r.title.startsWith('調べる') ? r.title
+    : r.cards.length===1 ? 'ワンオラクル' : r.cards.length===3 ? 'スリーカード' : 'じっくりタロット';
+  const richText = t => esc(t).replace(/&lt;br\s*\/?&gt;/g,'<br>').replace(/&lt;(\/?)b&gt;/g,'<$1b>');
+  const thumbs = r => `<div class="rthumbs">${r.cards.map(c=>{
+      const id = (c.id!==undefined) ? c.id : (CARDS.find(cc=>cc.name===c.name)||{}).id;
+      if(id===undefined) return '';
+      return `<figure class="rthumb"><img src="img/${id}.png" alt="" class="${c.dir==='reversed'?'rev':''}" onerror="this.parentNode.style.display='none'"><figcaption>${esc(c.pos)}</figcaption></figure>`;
+    }).join('')}</div>`;
   list.innerHTML = recs.map(r=>{
     const cardsLine = r.cards.map(c=>`${esc(c.pos)}:${esc(c.name)}(${c.dir==='reversed'?'逆':'正'})`).join(' ／ ');
     const hasOverall = r.overall && r.overall.length > 0;
     return `<div class="rec" id="rec${r.id}">
-      <div class="rhead"><span class="rdate">${esc(r.date)}</span><span class="rtitle">${esc(r.title)}</span></div>
+      <div class="rhead"><span class="rdate">${esc(r.date)}</span><span class="rtitle">${esc(fixTitle(r))}</span></div>
+      ${thumbs(r)}
       <div class="rcards">${cardsLine}</div>
       ${r.memo ? `<div class="rmemo">${esc(r.memo)}</div>` : ''}
-      ${hasOverall ? `<div class="roverall">${esc(r.overall)}</div>` : ''}
+      ${hasOverall ? `<div class="roverall">${richText(r.overall)}</div>` : ''}
       <div class="rbtns">
         ${hasOverall ? `<button onclick="document.getElementById('rec${r.id}').classList.toggle('openbody')">解説を開閉</button>` : ''}
         <button class="rdel" onclick="deleteRecord(${r.id})">削除</button>
